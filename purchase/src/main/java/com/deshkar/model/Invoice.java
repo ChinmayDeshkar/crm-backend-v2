@@ -41,8 +41,8 @@ public class Invoice {
     private Double paidAmount;
     @Column(name = "amt_balance")
     private Double balanceAmount;
-    @Column(name = "cde_payment_method")
-    private String paymentMethod;
+    @Column(name = "num_payment_method")
+    private Long paymentMethod;
 
     @Column(name = "status")
     private String status; // GENERATED, DELIVERED

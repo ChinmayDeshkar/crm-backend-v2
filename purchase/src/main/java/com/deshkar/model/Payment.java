@@ -26,7 +26,7 @@ public class Payment {
     private Double amount;
     @Column(name = "dte_payment")
     private LocalDate paymentDate;
-    @Column(name = "cde_payment_type")
-    private String paymentType;
+    @Column(name = "num_payment_type")
+    private Long paymentType;
 
 }

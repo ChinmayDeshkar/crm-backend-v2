@@ -1,0 +1,49 @@
+<aside th:fragment="sidebar" class="sidebar" id="sidebar">
+    <a class="brand-inline sidebar-brand" href="/app"
+    ><span class="brand-mark">D</span><span>DeskFlow</span></a
+    >
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="nav flex-column app-nav">
+        <a class="nav-link" href="/app/dashboard" data-nav="dashboard"
+        ><i class="bi bi-grid-1x2"></i> Overview</a
+        >
+        <a class="nav-link" href="/app/customers" data-nav="customers"
+        ><i class="bi bi-people"></i> Customers</a
+        >
+        <a class="nav-link" href="/app/products" data-nav="products"
+        ><i class="bi bi-box-seam"></i> Products</a
+        >
+        <a class="nav-link" href="/app/purchases" data-nav="purchases"
+        ><i class="bi bi-bag-check"></i> Purchases</a
+        >
+        <a class="nav-link" href="/app/tasks" data-nav="tasks"
+        ><i class="bi bi-list-check"></i> Pending tasks</a
+        >
+        <a class="nav-link" href="/app/income" data-nav="income"
+        ><i class="bi bi-graph-up-arrow"></i> Income</a
+        >
+        <a class="nav-link" href="/app/invoices" data-nav="invoices"
+        ><i class="bi bi-receipt"></i> Invoices</a
+        >
+    </nav>
+    <div class="sidebar-bottom">
+        <a class="nav-link" href="/app/profile" data-nav="profile"
+        ><i class="bi bi-person-circle"></i> My profile</a
+        >
+        <button
+                class="nav-link text-danger border-0 bg-transparent w-100 text-start"
+                id="logoutButton"
+        >
+            <i class="bi bi-box-arrow-left"></i> Sign out
+        </button>
+        <div class="workspace-user">
+            <div class="avatar">DF</div>
+            <div>
+                <div class="fw-semibold small" id="sidebarUsername">
+                    Workspace user
+                </div>
+                <div class="text-secondary tiny">Business account</div>
+            </div>
+        </div>
+    </div>
+</aside>

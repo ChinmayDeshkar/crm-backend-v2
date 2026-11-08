@@ -58,7 +58,7 @@ public interface SalesRepo extends JpaRepository<Sales, Long> {
             "WHERE c.orderStatus IN :statuses " +
             "AND c.createdDate >= :fromDate")
     List<Sales> findRecentCompletedOrders(
-            @Param("statuses") List<String> statuses,
+            @Param("statuses") List<Long> statuses,
             @Param("fromDate") LocalDateTime fromDate
     );
 
@@ -73,6 +73,9 @@ public interface SalesRepo extends JpaRepository<Sales, Long> {
     @Query("SELECT COUNT(c) FROM Sales c WHERE c.createdDate >= :start AND c.createdDate < :end")
     Long countCustomersVisitedToday(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
-    @Query("SELECT c FROM Sales c  WHERE c.orderStatus NOT IN ('DELIVERED', 'CANCELLED')")
-    List<Sales> findPendingTasks();
+    @Query("SELECT c FROM Sales c  WHERE c.orderStatus NOT IN :statuses")
+    List<Sales> findPendingTasks(@Param("statuses") List<Long> statuses);
+
+    @Query("SELECT c FROM Sales c ORDER BY c.createdDate DESC limit 15")
+    List<Sales> findRecentTasksByOrderByCreatedDateDesc();
 }

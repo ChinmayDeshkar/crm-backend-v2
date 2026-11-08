@@ -1,5 +1,6 @@
 package com.deshkar.service;
 
+import com.deshkar.dto.AddPurchaseDto;
 import com.deshkar.dto.PurchaseDetailsDTO;
 import com.deshkar.dto.PurchaseUpdateRequest;
 import com.deshkar.dto.TaskDTO;
@@ -11,7 +12,7 @@ import java.util.List;
 
 public interface PurchaseService {
 
-    ResponseEntity<?> addPurchase(Sales purchase);
+    ResponseEntity<?> addPurchase(AddPurchaseDto purchase);
 
     PurchaseDetailsDTO getPurchaseById(long id);
 
@@ -32,4 +33,6 @@ public interface PurchaseService {
     List<TaskDTO> getRecentTasks();
 
     Sales updatePurchase(long purchaseId, PurchaseUpdateRequest purchase);
+
+    List<TaskDTO> getAllTasks();
 }

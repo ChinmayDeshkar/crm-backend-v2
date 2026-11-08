@@ -1,4 +1,5 @@
 --Update
+--Code types
 INSERT INTO tb_codetype (
     cde_codetype,
     txt_shortdesc,
@@ -33,6 +34,19 @@ INSERT INTO tb_codetype (
              CURRENT_TIMESTAMP
 );
 
+INSERT INTO tb_codetype (
+    cde_codetype,
+    txt_shortdesc,
+    txt_desc,
+    dte_created
+) VALUES (
+             'PAYMENT_METHOD',
+             'Payment Method',
+             'Code type for Payment Method',
+             CURRENT_TIMESTAMP
+         );
+
+--Codes
 INSERT INTO tb_code (
     cde_code,
     num_codetype,

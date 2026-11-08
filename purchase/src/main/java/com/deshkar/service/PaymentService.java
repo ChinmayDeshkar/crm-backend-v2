@@ -8,7 +8,7 @@ import java.util.Map;
 
 public interface PaymentService {
 
-    Payment addPayment(long purchaseId, double amount, String paymentType);
+    Payment addPayment(long purchaseId, double amount, Long paymentType);
 
 
     // ====== Daily Income ======

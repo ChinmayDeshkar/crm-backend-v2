@@ -21,7 +21,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepo paymentRepo;
 
     @Override
-    public Payment addPayment(long purchaseId, double amount, String paymentType) {
+    public Payment addPayment(long purchaseId, double amount, Long paymentType) {
         log.debug("Adding Payment");
         Payment payment = new Payment();
 
