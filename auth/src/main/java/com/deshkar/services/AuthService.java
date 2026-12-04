@@ -1,6 +1,7 @@
 package com.deshkar.services;
 
 import com.deshkar.dto.LoginRequest;
+import com.deshkar.dto.LoginResponse;
 import com.deshkar.dto.ResetPassword;
 import com.deshkar.dto.SignUpRequest;
 import com.deshkar.model.Users;
@@ -13,6 +14,7 @@ public interface AuthService {
 
     ResponseEntity<?> login(LoginRequest req) throws LoginException;
 
+    LoginResponse directLogin(LoginRequest req) throws LoginException;
     ResponseEntity<?> signup(SignUpRequest user);
 
     ResponseEntity<?> firstLogin(ResetPassword req);

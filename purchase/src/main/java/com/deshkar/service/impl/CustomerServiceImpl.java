@@ -1,5 +1,8 @@
 package com.deshkar.service.impl;
 
+import com.deshkar.code.entity.CodeType;
+import com.deshkar.code.service.CodeService;
+import com.deshkar.dto.AddPurchaseDto;
 import com.deshkar.model.Customer;
 import com.deshkar.model.Sales;
 import com.deshkar.repo.SalesRepo;
@@ -19,31 +22,33 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepo customerRepo;
     private final SalesRepo purchaseRepo;
+    private final CodeService codeService;
 
     public boolean customerExists(String phoneNumber) {
         return customerRepo.findByPhoneNumber(phoneNumber).isPresent();
     }
 
-    public Sales addPurchase(Map<String, Object> payload) {
-        String phone = payload.get("phoneNumber").toString();
+    @Override
+    public Sales addPurchase(AddPurchaseDto payload) {
+        String phone = payload.getPhoneNumber();
 
         Customer customer = customerRepo.findByPhoneNumber(phone)
                 .orElseGet(() -> {
                     Customer newCust = new Customer();
-                    newCust.setCustomerName((String) payload.get("customerName"));
-                    newCust.setEmail((String) payload.get("email"));
+                    newCust.setCustomerName(payload.getCustomerName());
+                    newCust.setEmail(payload.getEmail());
                     newCust.setPhoneNumber(phone);
-                    newCust.setAddress((String) payload.get("address"));
+                    newCust.setAddress(payload.getAddress());
                     return customerRepo.save(newCust);
                 });
 
         Sales purchase = new Sales();
         purchase.setCustomer(customer);
-        purchase.setPrice(Double.parseDouble(payload.get("price").toString()));
-        purchase.setPaymentMethod((String) payload.get("paymentMethod"));
-        purchase.setPaymentStatus((String) payload.get("paymentStatus"));
-        purchase.setBalance(Double.parseDouble(payload.get("balance").toString()));
-        purchase.setRemarks((String) payload.get("remarks"));
+        purchase.setPrice(payload.getPrice());
+        purchase.setPaymentMethod(codeService.getCode(payload.getPaymentMethod(), CodeType.PAYMENT_METHOD).getId());
+        purchase.setPaymentStatus((codeService.getCode(payload.getPaymentStatus(), CodeType.PAYMENT_STATUS).getId()));
+        purchase.setBalance(payload.getBalance());
+        purchase.setRemarks(payload.getRemarks());
 
         return purchaseRepo.save(purchase);
     }

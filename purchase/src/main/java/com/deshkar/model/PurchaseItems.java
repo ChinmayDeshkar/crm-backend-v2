@@ -19,9 +19,9 @@ public class PurchaseItems {
     private Long itemId;
 
     @ManyToOne
-    @JoinColumn(name = "num_purchase")
+    @JoinColumn(name = "num_sales", nullable = false)
     @JsonBackReference
-    private Sales purchase;
+    private Sales sales;
 
     @ManyToOne
     @JoinColumn(name = "num_product")

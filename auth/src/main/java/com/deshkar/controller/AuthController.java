@@ -1,6 +1,7 @@
 package com.deshkar.controller;
 
 import com.deshkar.dto.LoginRequest;
+import com.deshkar.dto.LoginResponse;
 import com.deshkar.dto.ResetPassword;
 import com.deshkar.dto.SignUpRequest;
 import com.deshkar.model.Users;
@@ -25,8 +26,8 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/login")
-    public  ResponseEntity<?> login(@RequestBody LoginRequest req) throws LoginException {
-        return authService.login(req);
+    public LoginResponse login(@RequestBody LoginRequest req) throws LoginException {
+        return authService.directLogin(req);
     }
 
     @PostMapping("/signup")

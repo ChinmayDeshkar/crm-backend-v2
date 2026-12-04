@@ -59,8 +59,8 @@ public class SalesReportService {
         long salesLodged = todaysPurchases.size();
 
         // Payment summary grouping
-        Map<String, List<Sales>> paymentGrouped = todaysPurchases.stream()
-                .collect(Collectors.groupingBy(p -> p.getPaymentMethod().toUpperCase()));
+        Map<Long, List<Sales>> paymentGrouped = todaysPurchases.stream()
+                .collect(Collectors.groupingBy(p -> p.getPaymentMethod()));
 
         StringBuilder paymentDetails = new StringBuilder();
         for (String method : List.of("CASH", "CARD", "UPI")) {

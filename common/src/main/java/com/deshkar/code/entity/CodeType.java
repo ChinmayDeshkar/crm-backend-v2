@@ -17,6 +17,7 @@ public class CodeType {
     public final static String ROLE = "ROLE";
     public final static String ORDER_STATUS = "ORDER_STATUS";
     public final static String PAYMENT_STATUS = "PAYMENT_STATUS";
+    public final static String PAYMENT_METHOD = "PAYMENT_METHOD";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

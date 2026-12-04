@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -43,6 +44,16 @@ public class CodeServiceImpl implements CodeService {
             }
         }
         return null;
+    }
+
+    @Override
+    public List<String> getCodesByType(String codeType) {
+        Long codeTypeId = codeTypeRepo.findByCodeType(codeType).getId();
+        List<com.deshkar.code.entity.Code> codes = codeRepo.findByCodeTypeId(codeTypeId);
+
+        return codes.stream()
+                .map(com.deshkar.code.entity.Code::getCode)
+                .collect(Collectors.toList());
     }
 
 }

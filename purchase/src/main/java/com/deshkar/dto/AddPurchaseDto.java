@@ -14,7 +14,10 @@ import java.util.List;
 @Data
 public class AddPurchaseDto {
 
-    private CustomerDto customer;
+    private String customerName;
+    private String email;
+    private String address;
+    private String phoneNumber;
     private List<PurchaseItemDto> items;
     private Double price;
     private String paymentMethod;

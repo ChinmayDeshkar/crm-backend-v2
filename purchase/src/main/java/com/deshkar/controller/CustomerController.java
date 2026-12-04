@@ -1,5 +1,6 @@
 package com.deshkar.controller;
 
+import com.deshkar.dto.AddPurchaseDto;
 import com.deshkar.model.Sales;
 import com.deshkar.service.CustomerService;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,7 @@ public class CustomerController {
     }
 
     @PostMapping("/purchase")
-    public ResponseEntity<Sales> addPurchase(@RequestBody Map<String, Object> payload) {
+    public ResponseEntity<Sales> addPurchase(@RequestBody AddPurchaseDto payload) {
         return ResponseEntity.ok(customerService.addPurchase(payload));
     }
 }

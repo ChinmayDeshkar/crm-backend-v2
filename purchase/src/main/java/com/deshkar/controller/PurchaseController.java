@@ -1,5 +1,6 @@
 package com.deshkar.controller;
 
+import com.deshkar.dto.AddPurchaseDto;
 import com.deshkar.dto.PurchaseDetailsDTO;
 import com.deshkar.dto.PurchaseUpdateRequest;
 import com.deshkar.dto.TaskDTO;
@@ -27,7 +28,7 @@ public class PurchaseController {
     private final NoteService noteService;
 
     @PostMapping("/add")
-    public ResponseEntity<?> addPurchase(@RequestBody Sales purchase) {
+    public ResponseEntity<?> addPurchase(@RequestBody AddPurchaseDto purchase) {
         log.info(purchase.toString());
         return purchaseService.addPurchase(purchase);
     }
@@ -36,6 +37,11 @@ public class PurchaseController {
     public ResponseEntity<PurchaseDetailsDTO> getPurchaseById(@PathVariable long id) {
         PurchaseDetailsDTO dto = purchaseService.getPurchaseById(id);
         return ResponseEntity.ok(dto);
+    }
+
+    @GetMapping({"/all-tasks", "/getAllTasks"})
+    public List<TaskDTO> getAllTasks() {
+        return purchaseService.getAllTasks();
     }
 
     @GetMapping("/cust-id/{id}")

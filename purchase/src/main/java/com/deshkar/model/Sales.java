@@ -14,7 +14,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+
 @Table(name = "tb_sales")
 public class Sales {
 
@@ -27,19 +27,28 @@ public class Sales {
     @JoinColumn(name = "num_customer", nullable = false)
     @JsonBackReference
     private Customer customer;
-    @OneToMany(mappedBy = "purchase", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "sales", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseItems> items;
+    @Column(name = "amt_price")
     private Double price;
-    private String paymentMethod;
-    private String paymentStatus;
-    private String orderStatus;
+    @Column(name = "num_payment_method")
+    private Long paymentMethod;
+    @Column(name = "num_payment_status")
+    private Long paymentStatus;
+    @Column(name = "num_order_status")
+    private Long orderStatus;
+    @Column(name = "amt_advance")
     private Double advancePaid;
+    @Column(name = "amt_balance")
     private Double balance;
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
+    @Column(name = "dte_created")
     private LocalDateTime createdDate = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
+    @Column(name = "dte_updated")
     private LocalDateTime updatedDate;
     private String updatedBy;
+    @Column(name = "txt_remarks")
     private String remarks;
 
     @PostPersist

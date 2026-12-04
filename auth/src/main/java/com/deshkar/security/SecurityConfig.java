@@ -88,19 +88,12 @@ public class SecurityConfig {
                                 "/api/test",
                                 "/api/feedback/**",
                                 "/",
-                                "/login",
-                                "/dashboard",
-                                "/customers",
-                                "/products",
-                                "/purchases",
-                                "/invoices",
-                                "/payments",
-                                "/reports",
-                                "/profile",
-                                "/admin",
                                 "/css/**",
                                 "/js/**",
-                                "/favicon.ico"
+                                "/favicon.ico",
+                                "/login",
+                                "/signup",
+                                "/app/**"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/employee/**")

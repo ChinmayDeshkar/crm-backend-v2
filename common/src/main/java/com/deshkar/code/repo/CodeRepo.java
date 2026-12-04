@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface CodeRepo extends JpaRepository<Code, Long> {
     List<Code> findByCode(String code);
+    List<Code> findByCodeTypeId(Long codeTypeId);
 }

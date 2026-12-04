@@ -4,6 +4,7 @@ import com.deshkar.code.dto.Code;
 import com.deshkar.code.entity.CodeType;
 import com.deshkar.code.service.CodeService;
 import com.deshkar.dto.LoginRequest;
+import com.deshkar.dto.LoginResponse;
 import com.deshkar.dto.ResetPassword;
 import com.deshkar.dto.SignUpRequest;
 import com.deshkar.exceptions.DuplicateRecordException;
@@ -46,7 +47,9 @@ public class AuthServiceImpl implements AuthService {
         if(!user.getIsActive())
             throw new LoginException("User is inactive, contact admin");
 
-        if(encoder.matches(req.password(), user.getPassword())){
+        if(!encoder.matches(req.password(), user.getPassword())) {
+            throw new LoginException("username/password is incorrect. Please contact admin to reset password.");
+        }
 
             String authToken = jwtUtil.generateToken(req.username(), codeService.getCode(user.getRole()).getCode());
             if (user.getFirstLogin()) return ResponseEntity.status(HttpStatus.OK).body(Map.of("Message", "First Login detected, Please reset Password"));
@@ -61,14 +64,26 @@ public class AuthServiceImpl implements AuthService {
                     "username", user.getUsername(),
                     "otp", otp
                     ));
-//            return ResponseEntity.status(HttpStatus.OK).body(Map.of("Message", "User logged in successfully",
-//                                                                        "AuthToken", authToken,
-//                                                                        "Role", user.getRole(),
-//                                                                        "Username", user.getUsername()));
+    }
+
+    @Override
+    public LoginResponse directLogin(LoginRequest req) throws javax.security.auth.login.LoginException {
+        Users user = userRepo.findByUsername(req.username())
+                .orElseThrow(() -> new LoginException("User not found with username: " + req.username()));
+
+        if(!user.getIsActive())
+            throw new LoginException("User is inactive, contact admin");
+
+        if(!encoder.matches(req.password(), user.getPassword())) {
+            throw new LoginException("username/password is incorrect. Please contact admin to reset password.");
         }
 
+        String authToken = jwtUtil.generateToken(req.username(), codeService.getCode(user.getRole()).getCode());
+        if (user.getFirstLogin())
+            return new LoginResponse(HttpStatus.OK.value(), authToken, "First Login", "RESET_PASSWORD");
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("Error", "Error while logging in"));
+        log.info("User Role is: " +user.getRole().toString());
+        return new LoginResponse(HttpStatus.OK.value(), authToken, "Login successful", "SUCCESS");
     }
 
     @Override
