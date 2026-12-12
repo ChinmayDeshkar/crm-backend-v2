@@ -25,7 +25,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductResponse> getActiveProducts() {
-        return createProductResponse(productRepo.findByIsActive(true));
+        return createProductResponse(productRepo.findByIsActiveOrderByProductNameAsc(true));
     }
 
     @Override
@@ -48,10 +48,13 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public Products updateProductById(long id, Products product) {
         Products existing = productRepo.findById(id).orElseThrow(() -> new RuntimeException("Error finding Product by id: " + id));
-        log.debug("Found existing product: " + existing);
-        product.setDte_updated(LocalDateTime.now(ZoneId.of("Asia/Kolkata")));
-        log.debug(product.toString());
-        return productRepo.save(product);
+
+        if(!isProductChanged(existing, product)){
+            log.info("No changes detected for product with id: " + id);
+            return existing;
+        }
+        updateProductFields(existing, product);
+        return productRepo.save(existing);
     }
 
     @Override
@@ -102,5 +105,19 @@ public class ProductServiceImpl implements ProductService {
             response.add(res);
         }
         return response;
+    }
+
+    private boolean isProductChanged(Products existing, Products updated){
+        return !existing.getProductName().equals(updated.getProductName()) ||
+                !existing.getPrice().equals(updated.getPrice()) ||
+                !existing.getIsActive().equals(updated.getIsActive());
+    }
+
+    private void updateProductFields(Products existing, Products updated){
+        existing.setProductName(updated.getProductName());
+        existing.setPrice(updated.getPrice());
+        existing.setIsActive(updated.getIsActive());
+        existing.setDte_updated(LocalDateTime.now(ZoneId.of("Asia/Kolkata")));
+        existing.setUpdatedBy(getCurrentUser());
     }
 }

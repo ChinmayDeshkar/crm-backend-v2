@@ -12,26 +12,26 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @AllArgsConstructor
+@ToString
 @Getter
 @Setter
-@ToString
-public class PurchaseUpdateRequest {
+public class SaleDetailsDTO {
 
     private Long purchaseId;
     private Customer customer;
-    private List<PurchaseItems> items;
     private Double price;
     private String paymentMethod;
     private String paymentStatus;
     private String orderStatus;
     private Double advancePaid;
     private Double balance;
-    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime createdDate;
-    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
     private LocalDateTime updatedDate;
     private String updatedBy;
     private String remarks;
-    Boolean customerUpdated;
+
+    private List<PurchaseItems> items;
 
 }

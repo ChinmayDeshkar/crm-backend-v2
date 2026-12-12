@@ -709,17 +709,17 @@ const DeskFlow = (() => {
       return;
     }
     const section = document.body.dataset.section || "dashboard";
-    const titles = {
-      dashboard: "Overview",
-      customers: "Customers",
-      products: "Products",
-      purchases: "Purchases",
-      tasks: "Pending tasks",
-      income: "Income reports",
-      invoices: "Invoices",
-      profile: "My profile",
-    };
-    $("#pageHeading").textContent = titles[section] || "Workspace";
+    // const titles = {
+    //   dashboard: "Overview",
+    //   customers: "Customers",
+    //   products: "Products",
+    //   purchases: "Purchases",
+    //   tasks: "Pending tasks",
+    //   income: "Income reports",
+    //   invoices: "Invoices",
+    //   profile: "My profile",
+    // };
+    // $("#pageHeading").textContent = titles[section] || "Workspace";
     $(`[data-nav="${section}"]`)?.classList.add("active");
     $$(".page-section").forEach((el) =>
         el.classList.toggle("d-none", el.dataset.section !== section),

@@ -1,24 +1,30 @@
-<main class="main-area" th:fragment="navbar">
-    <header class="topbar">
-        <button
-                class="btn btn-light d-lg-none"
-                id="sidebarToggle"
-                aria-label="Open menu"
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <header th:fragment="navbar(pageTitle, pageSubtitle)" class="topbar">
+      <div>
+        <div class="eyebrow text-primary">DESKFLOW WORKSPACE</div>
+        <h1 class="h5 mb-0" th:text="${pageTitle}">Overview</h1>
+        <small
+          class="text-secondary"
+          th:if="${pageSubtitle}"
+          th:text="${pageSubtitle}"
+        ></small>
+      </div>
+      <div class="ms-auto text-end">
+        <div
+          class="small text-secondary"
+          th:text="${#temporals.format(#temporals.createToday(), 'dd MMM yyyy')}"
         >
-            <i class="bi bi-list"></i>
-        </button>
-        <div>
-            <div class="eyebrow text-secondary">YOUR WORKSPACE</div>
-            <div class="fw-semibold" id="pageHeading">Overview</div>
+          Today
         </div>
-        <div class="ms-auto d-flex align-items-center gap-3">
-            <span
-                    class="small text-secondary d-none d-sm-inline"
-                    id="todayLabel"
-            ></span>
-            <div class="avatar avatar-sm">DF</div>
+        <div
+          class="small fw-semibold"
+          th:text="${#authentication != null ? #authentication.name : 'Workspace user'}"
+        >
+          Workspace user
         </div>
+      </div>
     </header>
-
-    <div class="content-wrap">
-        <div id="globalAlert" class="alert d-none" role="alert"></div>
+  </body>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sales · DeskFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" th:href="@{/css/app.css}" />
+</head>
+
+<body class="app-page">
+<div class="app-shell">
+  <div th:replace="~{fragment/sidebar :: sidebar('sales')}"></div>
+  <main class="main-area">
+    <div th:replace="~{fragment/navbar :: navbar('Sales', 'Create and manage customer sales')}"></div>
+    <div class="content-wrap">
+      <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+      <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+      <div class="page-intro">
+        <div>
+          <span class="eyebrow text-primary">SALES ACTIVITY</span>
+          <h1>Sales</h1>
+          <p>Create sales, search records and review payment status.</p>
+        </div>
+      </div>
+
+      <div class="container-fluid py-3">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div>
+            <h2 class="h4 fw-bold mb-1">Create new sale</h2>
+            <p class="text-secondary mb-0">Add customer details, products and payment information.</p>
+          </div>
+          <a th:href="@{/app/sales}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to sales
+          </a>
+        </div>
+
+        <form th:action="@{/app/sales/new}" th:object="${saleForm}" method="post"
+              id="saleForm">
+
+          <div class="row g-4">
+
+            <!-- Main form -->
+            <div class="col-lg-8">
+
+              <!-- Customer details -->
+              <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-2 me-3">
+                      <i class="bi bi-person fs-5"></i>
+                    </div>
+                    <div>
+                      <h5 class="mb-0 fw-semibold">Customer details</h5>
+                      <small class="text-secondary">Enter the customer's contact information</small>
+                    </div>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-medium">Customer name <span class="text-danger">*</span></label>
+                      <input class="form-control" th:field="*{customerName}"
+                             placeholder="Enter customer name" required>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-medium">Phone number <span class="text-danger">*</span></label>
+                      <input class="form-control" th:field="*{phoneNumber}"
+                             placeholder="Enter phone number" required>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-medium">Email address</label>
+                      <input class="form-control" type="email" th:field="*{email}"
+                             placeholder="customer@example.com">
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-medium">Address</label>
+                      <input class="form-control" th:field="*{address}"
+                             placeholder="Enter customer address">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+              <!-- Sale Items -->
+              <div class="panel mb-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div>
+                    <h5 class="mb-1">
+                      <i class="bi bi-box-seam text-primary me-2"></i>
+                      Sale Items
+                    </h5>
+                    <p class="small text-secondary mb-0">
+                      Add products to this sale.
+                    </p>
+                  </div>
+
+                  <button type="button"
+                          class="btn btn-sm btn-outline-primary"
+                          id="addItemBtn"
+                          onclick="addItem()">
+                    <i class="bi bi-plus-lg"></i> Add Item
+                  </button>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table align-middle" id="itemsTable">
+                    <thead>
+                    <tr>
+                      <th style="width: 40%">Product</th>
+                      <th style="width: 15%">Quantity</th>
+                      <th style="width: 20%">Unit Price (₹)</th>
+                      <th style="width: 20%">Subtotal (₹)</th>
+                      <th></th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="itemsBody">
+                    <!-- Rows are added dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+
+                <div id="emptyItemsMessage" class="text-center py-4">
+                  <i class="bi bi-cart-plus fs-2 text-secondary"></i>
+                  <p class="text-secondary mb-0 mt-2">
+                    No products added yet. Click <strong>Add Item</strong> to get started.
+                  </p>
+                </div>
+
+                <div class="text-end border-top pt-3">
+                  <strong>
+                    Items Total: ₹<span id="itemsTotal">0.00</span>
+                  </strong>
+                </div>
+              </div>
+
+              <!-- Thymeleaf renders the available products into this reusable template -->
+              <template id="productOptionsTemplate">
+                <option value="">Choose product</option>
+                <option th:each="p : ${products}"
+                        th:value="${p.productId}"
+                        th:text="${p.productName + ' · ₹' + p.price}"
+                        th:attr="data-price=${p.price}">
+                </option>
+              </template>
+
+
+              <!-- Payment details -->
+              <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-2 me-3">
+                      <i class="bi bi-credit-card fs-5"></i>
+                    </div>
+                    <div>
+                      <h5 class="mb-0 fw-semibold">Payment details</h5>
+                      <small class="text-secondary">Record the amount received</small>
+                    </div>
+                  </div>
+
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label fw-medium">Advance paid (₹) <span class="text-danger">*</span></label>
+                      <input class="form-control" type="number" min="0" step="0.01"
+                             th:field="*{advancePaid}" id="advancePaid" required
+                             placeholder="Enter amount received">
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-medium">Payment method <span class="text-danger">*</span></label>
+                      <select class="form-select" th:field="*{paymentMethod}" required>
+                        <option value="">Select payment method</option>
+                        <option th:each="method : ${paymentMethods}"
+                                th:value="${method}" th:text="${method}">
+                          Cash
+                        </option>
+                      </select>
+                    </div>
+
+                    <div class="col-12">
+                      <label class="form-label fw-medium">Remarks</label>
+                      <textarea class="form-control" rows="3" th:field="*{remarks}"
+                                placeholder="Add any notes about this sale..."></textarea>
+                    </div>
+                    <input type="hidden" th:field="*{price}" id="salePrice">
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Summary sidebar -->
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm position-sticky" style="top: 20px;">
+                <div class="card-body p-4">
+                  <h5 class="fw-semibold mb-4">Sale summary</h5>
+
+                  <div class="d-flex justify-content-between mb-3">
+                    <span class="text-secondary">Items selected</span>
+                    <strong id="itemCount">0</strong>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-3">
+                    <span class="text-secondary">Subtotal</span>
+                    <strong>₹<span id="saleTotal" th:field="*{price}">0.00</span></strong>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-3">
+                    <span class="text-secondary">Advance paid</span>
+                    <strong class="text-success">₹<span id="advancePreview">0.00</span></strong>
+                  </div>
+
+                  <hr>
+
+                  <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="fw-semibold">Balance due</span>
+                    <h4 class="fw-bold mb-0 text-primary">₹<span id="balanceDue" th:field="*{balance}">0.00</span></h4>
+                  </div>
+
+                  <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                      <i class="bi bi-check2-circle me-2"></i>Save sale
+                    </button>
+                    <a th:href="@{/app/sales}" class="btn btn-light">Cancel</a>
+                  </div>
+
+                  <p class="small text-secondary text-center mt-3 mb-0">
+                    Please verify customer and payment details before saving.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+
+
+      <div class="panel">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+          <form th:action="@{/app/sales}" method="get" class="d-flex gap-2">
+            <input class="form-control" name="searchString" th:value="${searchString}"
+                   placeholder="Customer name or phone" /><button class="btn btn-outline-primary">Search</button>
+          </form>
+          <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/app/sales}">All</a><a
+                  class="btn btn-sm btn-outline-secondary" th:href="@{/app/sales/today}">Today</a><a
+                  class="btn btn-sm btn-outline-secondary" th:href="@{/app/sales/month}">This month</a>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+            <tr>
+              <th>Sale</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Total</th>
+              <th>Balance</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sale : ${sales}">
+              <td th:text="${'#' + sale.purchaseId}">#1</td>
+              <td th:text="${sale.customerName}">Customer</td>
+              <td th:text="${sale.phoneNumber}">Phone</td>
+              <td th:text="${'₹' + sale.price}">₹0</td>
+              <td th:text="${'₹' + sale.balance}">₹0</td>
+              <td th:text="${sale.dte_created}">Date</td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary"
+                   th:href="@{/app/sales/{id}(id=${sale.purchaseId})}">View</a>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(sales)}">
+              <td colspan="7" class="text-center text-secondary">
+                No sales found.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+<script>
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const MAX_ITEMS = 5;
+
+    const tbody = document.getElementById("itemsBody");
+    const optionsTemplate = document.getElementById("productOptionsTemplate");
+    const addButton = document.getElementById("addItemBtn");
+    const emptyMessage = document.getElementById("emptyItemsMessage");
+    const advanceInput = document.getElementById("advancePaid");
+
+    // Summary elements - IDs matching your HTML
+    const itemCountElement = document.getElementById("itemCount");
+    const saleTotalElement = document.getElementById("saleTotal");
+    const advancePreviewElement = document.getElementById("advancePreview");
+    const balanceDueElement = document.getElementById("balanceDue");
+    const itemsTotalElement = document.getElementById("itemsTotal");
+
+    function calculateSummary() {
+
+      let total = 0;
+      let count = 0;
+
+      tbody.querySelectorAll(".sale-item-row").forEach(row => {
+
+        const product = row.querySelector(".product-select");
+        const quantity = row.querySelector(".quantity-input");
+        const price = row.querySelector(".price-input");
+        const subtotalElement = row.querySelector(".item-subtotal");
+
+        const selected = product.value !== "";
+        const qty = Number(quantity.value) || 0;
+        const unitPrice = Number(price.value) || 0;
+
+        const subtotal =
+                selected && qty > 0 ? qty * unitPrice : 0;
+
+        subtotalElement.textContent = subtotal.toFixed(2);
+
+        if (selected && qty > 0) {
+          total += subtotal;
+          count++;
+        }
+      });
+
+      const advance = Number(advanceInput.value) || 0;
+      const balance = total - advance;
+
+      // Update summary
+      itemCountElement.textContent = count;
+      saleTotalElement.textContent = total.toFixed(2);
+      itemsTotalElement.textContent = total.toFixed(2);
+      advancePreviewElement.textContent = advance.toFixed(2);
+      balanceDueElement.textContent = balance.toFixed(2);
+
+      // Balance colour
+      balanceDueElement.classList.toggle("text-danger", balance > 0);
+      balanceDueElement.classList.toggle("text-success", balance <= 0);
+
+      document.getElementById("salePrice").value = total.toFixed(2);
+    }
+
+    function updateEmptyState() {
+
+      const count = tbody.querySelectorAll(".sale-item-row").length;
+
+      emptyMessage.style.display = count === 0 ? "block" : "none";
+      addButton.disabled = count >= MAX_ITEMS;
+    }
+
+    function bindRow(row) {
+
+      const productSelect = row.querySelector(".product-select");
+      const quantityInput = row.querySelector(".quantity-input");
+      const priceInput = row.querySelector(".price-input");
+
+      productSelect.addEventListener("change", function () {
+
+        const selectedOption =
+                productSelect.options[productSelect.selectedIndex];
+
+        const price = selectedOption.getAttribute("data-price");
+
+        if (price !== null && price !== "") {
+          priceInput.value = price;
+        } else {
+          priceInput.value = "";
+        }
+
+        calculateSummary();
+      });
+
+      quantityInput.addEventListener("input", calculateSummary);
+      priceInput.addEventListener("input", calculateSummary);
+    }
+
+    function reindexItems() {
+
+      tbody.querySelectorAll(".sale-item-row").forEach((row, index) => {
+
+        row.querySelectorAll("input, select").forEach(field => {
+
+          const property = field.name.split(".").pop();
+
+          field.name = `items[${index}].${property}`;
+        });
+      });
+    }
+
+    // Add item
+    window.addItem = function () {
+
+      const currentCount =
+              tbody.querySelectorAll(".sale-item-row").length;
+
+      if (currentCount >= MAX_ITEMS) {
+        alert("Maximum 5 products can be added.");
+        return;
+      }
+
+      const row = document.createElement("tr");
+
+      row.className = "sale-item-row";
+
+      row.innerHTML = `
+            <td>
+                <select class="form-select product-select"
+                        name="items[${currentCount}].itemId"
+                        required>
+                    ${optionsTemplate.innerHTML}
+                </select>
+            </td>
+
+            <td>
+                <input type="number"
+                       min="1"
+                       value="1"
+                       class="form-control quantity-input"
+                       name="items[${currentCount}].quantity"
+                       required>
+            </td>
+
+            <td>
+                <input type="number"
+                       min="0"
+                       step="0.01"
+                       class="form-control price-input"
+                       name="items[${currentCount}].itemPrice"
+                       required>
+            </td>
+
+            <td>
+                <span class="item-subtotal fw-semibold">0.00</span>
+            </td>
+
+            <td>
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger remove-item-btn"
+                        title="Remove item">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>
+        `;
+
+      tbody.appendChild(row);
+
+      row.querySelector(".remove-item-btn")
+              .addEventListener("click", function () {
+
+                row.remove();
+
+                reindexItems();
+                calculateSummary();
+                updateEmptyState();
+              });
+
+      bindRow(row);
+
+      updateEmptyState();
+      calculateSummary();
+    };
+
+    // Advance payment changes
+    advanceInput.addEventListener("input", calculateSummary);
+
+    // Initial state
+    updateEmptyState();
+    calculateSummary();
+
+  });
+
+
+</script>
+</html>

@@ -2,14 +2,12 @@ package com.deshkar.dto;
 
 import com.deshkar.model.Sales;
 import com.deshkar.model.Products;
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
-public class PurchaseItemDto {
+public class SaleItemDto {
 
     private Long itemId;
     private Sales purchase;

@@ -2,7 +2,7 @@ package com.deshkar.service.impl;
 
 import com.deshkar.code.entity.CodeType;
 import com.deshkar.code.service.CodeService;
-import com.deshkar.dto.AddPurchaseDto;
+import com.deshkar.dto.AddSaleDto;
 import com.deshkar.model.Customer;
 import com.deshkar.model.Sales;
 import com.deshkar.repo.SalesRepo;
@@ -10,10 +10,7 @@ import com.deshkar.repo.CustomerRepo;
 import com.deshkar.service.CustomerService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -29,7 +26,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Sales addPurchase(AddPurchaseDto payload) {
+    public Sales addPurchase(AddSaleDto payload) {
         String phone = payload.getPhoneNumber();
 
         Customer customer = customerRepo.findByPhoneNumber(phone)
@@ -54,17 +51,19 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public ResponseEntity<?> customerDetails(String phoneNumber) {
+    public Customer customerDetails(String phoneNumber) {
         log.debug("Customer exists, getting details...");
         Customer customer = customerRepo.findByPhoneNumber(phoneNumber).orElseThrow(() -> new RuntimeException("Customer doesn't exists"));
-        return ResponseEntity.ok(Map.of(
-                "exists", true,
-                "id", customer.getId(),
-                "customerName", customer.getCustomerName(),
-                "email", customer.getEmail(),
-                "phoneNumber", customer.getPhoneNumber(),
-                "address", customer.getAddress(),
-                "purchaseCount", customer.getPurchaseCount()
-        ));
+//        return ResponseEntity.ok(Map.of(
+//                "exists", true,
+//                "id", customer.getId(),
+//                "customerName", customer.getCustomerName(),
+//                "email", customer.getEmail(),
+//                "phoneNumber", customer.getPhoneNumber(),
+//                "address", customer.getAddress(),
+//                "purchaseCount", customer.getPurchaseCount()
+//        ));
+
+        return customer;
     }
 }

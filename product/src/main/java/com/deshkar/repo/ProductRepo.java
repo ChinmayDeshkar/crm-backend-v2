@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface ProductRepo extends JpaRepository<Products, Long> {
 
-    List<Products> findByIsActive(Boolean active);
+    List<Products> findByIsActiveOrderByProductNameAsc(Boolean active);
 }

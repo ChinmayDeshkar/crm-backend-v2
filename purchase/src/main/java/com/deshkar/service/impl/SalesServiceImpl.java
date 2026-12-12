@@ -13,7 +13,7 @@ import com.deshkar.repo.CustomerRepo;
 import com.deshkar.service.InvoiceService;
 import com.deshkar.service.NoteService;
 import com.deshkar.service.PaymentService;
-import com.deshkar.service.PurchaseService;
+import com.deshkar.service.SalesService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @AllArgsConstructor
-public class PurchaseServiceImpl implements PurchaseService {
+public class SalesServiceImpl implements SalesService {
 
     private final CustomerRepo customerRepo;
     private final SalesRepo purchaseRepo;
@@ -43,7 +43,7 @@ public class PurchaseServiceImpl implements PurchaseService {
 
 
     @Override
-    public ResponseEntity<?> addPurchase(AddPurchaseDto dto) {
+    public ResponseEntity<?> addSale(AddSaleDto dto) {
 
         Sales purchase = new Sales();
         log.info(String.valueOf(purchase));
@@ -81,7 +81,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         if(dto.getItems() != null){
             Double total = 0D;
             List<PurchaseItems> add = new ArrayList<>();
-            for (PurchaseItemDto purchaseItem: dto.getItems()){
+            for (SaleItemDto purchaseItem: dto.getItems()){
                 log.info("Processing item: " + purchaseItem);
                 PurchaseItems items = new PurchaseItems();
                 items.setProduct(purchaseItem.getProduct());
@@ -116,13 +116,13 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public PurchaseDetailsDTO getPurchaseById(long id) {
+    public SaleDetailsDTO getSaleById(long id) {
 
         log.debug("Getting Purchase details for id = " + id);
         Sales purchase = purchaseRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Error while getting purchase with id, " + id));
 
-        PurchaseDetailsDTO purchaseDetailsDTO = new PurchaseDetailsDTO(
+        SaleDetailsDTO saleDetailsDTO = new SaleDetailsDTO(
                 purchase.getId(),
                 purchase.getCustomer(),
                 purchase.getPrice(),
@@ -138,11 +138,11 @@ public class PurchaseServiceImpl implements PurchaseService {
                 purchase.getItems()
         );
 
-        return purchaseDetailsDTO;
+        return saleDetailsDTO;
     }
 
     @Override
-    public List<TaskDTO> getPurchaseByCustId(long id) {
+    public List<TaskDTO> getSaleByCustId(long id) {
 
         List<Sales> purchases = purchaseRepo.findByCustomerId(id);
         if(purchases.isEmpty())
@@ -167,7 +167,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public List<TaskDTO> getPurchaseByCustName(String name) {
+    public List<TaskDTO> getSaleByCustName(String name) {
         log.info("Customer name: " + name);
         List<Sales> purchases = purchaseRepo.findByCustomerName(name);
         if(purchases.isEmpty())
@@ -192,9 +192,9 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public List<TaskDTO> getPurchaseByPhoneNumber(String phoneNumber) {
+    public List<TaskDTO> getSaleByPhoneNumber(String phoneNumber) {
         Customer customer = customerRepo.findByPhoneNumber(phoneNumber).orElseThrow(() -> new ResourceNotFoundException("Purchase not found with phone number " + phoneNumber));
-        return getPurchaseByCustId(customer.getId());
+        return getSaleByCustId(customer.getId());
     }
 
     private List<TaskDTO> mapToDTO(List<Sales> purchases) {
@@ -216,7 +216,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public List<TaskDTO> getTodayPurchases() {
+    public List<TaskDTO> getTodaySales() {
 
         LocalDate today = LocalDate.now();
         LocalDateTime startOfDay = today.atStartOfDay();
@@ -229,13 +229,13 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public List<TaskDTO> getPurchasesThisMonth() {
+    public List<TaskDTO> getSalesThisMonth() {
         List<Sales> purchases = purchaseRepo.findPurchasesThisMonth();
         return mapToDTO(purchases);
     }
 
     @Override
-    public List<TaskDTO> getPurchasesByRange(LocalDateTime startDate, LocalDateTime endDate) {
+    public List<TaskDTO> getSalesByRange(LocalDateTime startDate, LocalDateTime endDate) {
         log.info("Fetching purchases from {} to {}", startDate, endDate);
         List<Sales> purchases = purchaseRepo.findByCreatedDateBetween(startDate, endDate);
         return mapToDTO(purchases);
@@ -291,7 +291,7 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public Sales updatePurchase(long purchaseId, PurchaseUpdateRequest newPurchase) {
+    public Sales updateSale(long purchaseId, SaleUpdateRequest newPurchase) {
 
         log.info("Updating Purchase for id = " + purchaseId + ", Purchase = " + newPurchase);
         Sales oldPurchase = purchaseRepo.findById(purchaseId)
@@ -336,6 +336,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         }
 
         oldPurchase.setPrice(computedTotal);
+        log.info("Updated sale: {}", newPurchase);
         oldPurchase.setPaymentMethod(codeService.getCode(newPurchase.getPaymentMethod(), CodeType.PAYMENT_METHOD).getId());
         oldPurchase.setAdvancePaid(newAdvancePaid);
         oldPurchase.setBalance(Math.max(0D, computedTotal - newAdvancePaid));
@@ -389,7 +390,7 @@ public class PurchaseServiceImpl implements PurchaseService {
         return task;
     }
 
-    List<String> addNotes(PurchaseUpdateRequest newPurchase, Sales oldPurchase){
+    List<String> addNotes(SaleUpdateRequest newPurchase, Sales oldPurchase){
         List<String> notes = new ArrayList<>();
 
         // --- CHECK CHANGES ---
@@ -441,7 +442,7 @@ public class PurchaseServiceImpl implements PurchaseService {
 //        return purchase;
 //    }
 
-    private Long updatePaymentStatusIfRequired(Sales oldPurchase, PurchaseUpdateRequest newPurchase){
+    private Long updatePaymentStatusIfRequired(Sales oldPurchase, SaleUpdateRequest newPurchase){
         if(newPurchase.getBalance() < 0)
             throw new PaymentException("Issue with Payment Status update, balance is less than 0");
         if(newPurchase.getBalance() != 0)

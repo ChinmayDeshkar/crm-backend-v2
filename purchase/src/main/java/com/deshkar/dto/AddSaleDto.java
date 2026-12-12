@@ -1,24 +1,19 @@
 package com.deshkar.dto;
 
-import com.deshkar.model.Customer;
-import com.deshkar.model.PurchaseItems;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.OneToMany;
 import lombok.Data;
+import lombok.ToString;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.List;
 
 @Data
-public class AddPurchaseDto {
+@ToString
+public class AddSaleDto {
 
     private String customerName;
     private String email;
     private String address;
     private String phoneNumber;
-    private List<PurchaseItemDto> items;
+    private List<SaleItemDto> items;
     private Double price;
     private String paymentMethod;
     private String paymentStatus;
